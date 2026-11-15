@@ -1,0 +1,11 @@
+{
+	"id": "paste-link-titles",
+	"name": "Paste Link Titles",
+	"version": "1.0.0",
+	"minAppVersion": "1.13.4",
+	"description": "Paste a URL and get a Markdown link with the page title, fetched from the page itself.",
+	"author": "Michael Lip",
+	"authorUrl": "https://github.com/theluckystrike",
+	"fundingUrl": "https://github.com/sponsors/theluckystrike",
+	"isDesktopOnly": false
+}

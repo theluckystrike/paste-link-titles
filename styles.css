@@ -1,0 +1,15 @@
+/* Styles for Paste Link Titles. Obsidian loads this file while the plugin is enabled. */
+
+.plt-preview {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--font-ui-small);
+}
+
+.plt-preview th,
+.plt-preview td {
+	padding: var(--size-4-1) var(--size-4-2);
+	border-bottom: 1px solid var(--background-modifier-border);
+	text-align: start;
+	word-break: break-all;
+}

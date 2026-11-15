@@ -1,0 +1,365 @@
+{
+ "slug": "paste-link-titles",
+ "module": "paste-link-titles/src/links",
+ "function": "decidePaste",
+ "note": "Each case names its function in fn. decidePaste, splitUrls, inCode, isSkipped, hostLabel and markdownLink live in src/links.ts; parsePage and isBotWall in src/title.ts; bareUrls is the url list of findBareUrls. A name that starts with a number is the Free item of BRIEF.md that it checks.",
+ "cases": [
+  {
+   "name": "1 a pasted bare URL becomes a link",
+   "fn": "decidePaste",
+   "args": [
+    {
+     "text": "https://a.com",
+     "hasSelection": false,
+     "plain": false,
+     "inCode": false,
+     "enabled": true,
+     "skipList": "localhost\n127.0.0.1\n::1\n0.0.0.0\n*.local\n*.localhost\n*.internal\n*.lan\n*.home.arpa\n10.\n192.168.",
+     "inFrontMatter": false
+    }
+   ],
+   "expected": {
+    "action": "links",
+    "parts": [
+     {
+      "url": "https://a.com"
+     }
+    ],
+    "fetch": [
+     "https://a.com"
+    ]
+   }
+  },
+  {
+   "name": "1 the link uses the page title",
+   "fn": "markdownLink",
+   "args": [
+    "Alpha",
+    "https://a.com"
+   ],
+   "expected": "[Alpha](https://a.com)"
+  },
+  {
+   "name": "1 brackets in a title are escaped",
+   "fn": "markdownLink",
+   "args": [
+    "T [1]",
+    "https://a.com"
+   ],
+   "expected": "[T \\[1\\]](https://a.com)"
+  },
+  {
+   "name": "1 a URL with unbalanced parentheses goes in angle brackets",
+   "fn": "markdownLink",
+   "args": [
+    "T",
+    "https://a.com/x)y"
+   ],
+   "expected": "[T](<https://a.com/x)y>)"
+  },
+  {
+   "name": "1 a pipe and angle brackets in a title are escaped",
+   "fn": "markdownLink",
+   "args": [
+    "Vec<T> | Docs",
+    "https://a.com"
+   ],
+   "expected": "[Vec\\<T\\> \\| Docs](https://a.com)"
+  },
+  {
+   "name": "2 two URLs on one line are both links",
+   "fn": "decidePaste",
+   "args": [
+    {
+     "text": "https://a.com https://b.org",
+     "hasSelection": false,
+     "plain": false,
+     "inCode": false,
+     "enabled": true,
+     "skipList": "localhost\n127.0.0.1\n::1\n0.0.0.0\n*.local\n*.localhost\n*.internal\n*.lan\n*.home.arpa\n10.\n192.168.",
+     "inFrontMatter": false
+    }
+   ],
+   "expected": {
+    "action": "links",
+    "parts": [
+     {
+      "url": "https://a.com"
+     },
+     {
+      "sep": " "
+     },
+     {
+      "url": "https://b.org"
+     }
+    ],
+    "fetch": [
+     "https://a.com",
+     "https://b.org"
+    ]
+   }
+  },
+  {
+   "name": "2 URLs on lines are each links",
+   "fn": "splitUrls",
+   "args": [
+    "https://a.com\nhttps://b.org"
+   ],
+   "expected": [
+    {
+     "url": "https://a.com"
+    },
+    {
+     "sep": "\n"
+    },
+    {
+     "url": "https://b.org"
+    }
+   ]
+  },
+  {
+   "name": "2 text with a URL inside is a normal paste",
+   "fn": "splitUrls",
+   "args": [
+    "see https://a.com"
+   ],
+   "expected": null
+  },
+  {
+   "name": "3 a paste in code is a normal paste",
+   "fn": "decidePaste",
+   "args": [
+    {
+     "text": "https://a.com",
+     "hasSelection": false,
+     "plain": false,
+     "inCode": true,
+     "enabled": true,
+     "skipList": "localhost\n127.0.0.1\n::1\n0.0.0.0\n*.local\n*.localhost\n*.internal\n*.lan\n*.home.arpa\n10.\n192.168.",
+     "inFrontMatter": false
+    }
+   ],
+   "expected": {
+    "action": "default",
+    "reason": "code"
+   }
+  },
+  {
+   "name": "3 an offset inside a code fence is code",
+   "fn": "inCode",
+   "args": [
+    "a\n```\nx\n",
+    6
+   ],
+   "expected": true
+  },
+  {
+   "name": "3 an offset inside inline code is code",
+   "fn": "inCode",
+   "args": [
+    "a `b` c",
+    3
+   ],
+   "expected": true
+  },
+  {
+   "name": "3 an offset after inline code is not code",
+   "fn": "inCode",
+   "args": [
+    "a `b` c",
+    6
+   ],
+   "expected": false
+  },
+  {
+   "name": "3 a paste in the front matter is a normal paste",
+   "fn": "decidePaste",
+   "args": [
+    {
+     "text": "https://a.com",
+     "hasSelection": false,
+     "plain": false,
+     "inCode": false,
+     "enabled": true,
+     "skipList": "localhost\n127.0.0.1\n::1\n0.0.0.0\n*.local\n*.localhost\n*.internal\n*.lan\n*.home.arpa\n10.\n192.168.",
+     "inFrontMatter": true
+    }
+   ],
+   "expected": {
+    "action": "default",
+    "reason": "frontmatter"
+   }
+  },
+  {
+   "name": "4 a plain paste stays plain",
+   "fn": "decidePaste",
+   "args": [
+    {
+     "text": "https://a.com",
+     "hasSelection": false,
+     "plain": true,
+     "inCode": false,
+     "enabled": true,
+     "skipList": "localhost\n127.0.0.1\n::1\n0.0.0.0\n*.local\n*.localhost\n*.internal\n*.lan\n*.home.arpa\n10.\n192.168.",
+     "inFrontMatter": false
+    }
+   ],
+   "expected": {
+    "action": "default",
+    "reason": "plain"
+   }
+  },
+  {
+   "name": "5 a paste over a selection stays with Obsidian",
+   "fn": "decidePaste",
+   "args": [
+    {
+     "text": "https://a.com",
+     "hasSelection": true,
+     "plain": false,
+     "inCode": false,
+     "enabled": true,
+     "skipList": "localhost\n127.0.0.1\n::1\n0.0.0.0\n*.local\n*.localhost\n*.internal\n*.lan\n*.home.arpa\n10.\n192.168.",
+     "inFrontMatter": false
+    }
+   ],
+   "expected": {
+    "action": "default",
+    "reason": "selection"
+   }
+  },
+  {
+   "name": "6 og:title comes first",
+   "fn": "parsePage",
+   "args": [
+    "<head><title>Plain</title><meta property=\"og:title\" content=\"OG\"></head>"
+   ],
+   "expected": {
+    "title": "OG",
+    "site": "",
+    "description": ""
+   }
+  },
+  {
+   "name": "6 twitter:title comes second",
+   "fn": "parsePage",
+   "args": [
+    "<head><title>Plain</title><meta name=\"twitter:title\" content=\"Tw\"></head>"
+   ],
+   "expected": {
+    "title": "Tw",
+    "site": "",
+    "description": ""
+   }
+  },
+  {
+   "name": "6 the title tag comes last and entities are decoded",
+   "fn": "parsePage",
+   "args": [
+    "<head><title>Tom &amp; Jerry &#8211; Wiki</title></head>"
+   ],
+   "expected": {
+    "title": "Tom & Jerry – Wiki",
+    "site": "",
+    "description": ""
+   }
+  },
+  {
+   "name": "7 a Cloudflare wait page is a bot wall",
+   "fn": "isBotWall",
+   "args": [
+    "Just a moment..."
+   ],
+   "expected": true
+  },
+  {
+   "name": "7 Access denied is a bot wall",
+   "fn": "isBotWall",
+   "args": [
+    "Access Denied"
+   ],
+   "expected": true
+  },
+  {
+   "name": "7 a normal title is not a bot wall",
+   "fn": "isBotWall",
+   "args": [
+    "Just a moment in history"
+   ],
+   "expected": false
+  },
+  {
+   "name": "7 the fallback is the host without www",
+   "fn": "hostLabel",
+   "args": [
+    "https://www.example.com/a"
+   ],
+   "expected": "example.com"
+  },
+  {
+   "name": "9 bare URLs of a note skip links and code",
+   "fn": "bareUrls",
+   "args": [
+    "a https://a.com. [x](https://b.com) `https://c.com` <https://d.com>"
+   ],
+   "expected": [
+    "https://a.com"
+   ]
+  },
+  {
+   "name": "10 localhost is skipped",
+   "fn": "isSkipped",
+   "args": [
+    "http://localhost:3000/",
+    "localhost\n127.0.0.1\n::1\n0.0.0.0\n*.local\n*.localhost\n*.internal\n*.lan\n*.home.arpa\n10.\n192.168."
+   ],
+   "expected": true
+  },
+  {
+   "name": "10 a private address is skipped",
+   "fn": "isSkipped",
+   "args": [
+    "http://192.168.1.4/",
+    "localhost\n127.0.0.1\n::1\n0.0.0.0\n*.local\n*.localhost\n*.internal\n*.lan\n*.home.arpa\n10.\n192.168."
+   ],
+   "expected": true
+  },
+  {
+   "name": "10 a public host is not skipped",
+   "fn": "isSkipped",
+   "args": [
+    "https://example.com/",
+    "localhost\n127.0.0.1\n::1\n0.0.0.0\n*.local\n*.localhost\n*.internal\n*.lan\n*.home.arpa\n10.\n192.168."
+   ],
+   "expected": false
+  },
+  {
+   "name": "10 a paste of only skipped hosts is a normal paste",
+   "fn": "decidePaste",
+   "args": [
+    {
+     "text": "http://printer.local/",
+     "hasSelection": false,
+     "plain": false,
+     "inCode": false,
+     "enabled": true,
+     "skipList": "localhost\n127.0.0.1\n::1\n0.0.0.0\n*.local\n*.localhost\n*.internal\n*.lan\n*.home.arpa\n10.\n192.168.",
+     "inFrontMatter": false
+    }
+   ],
+   "expected": {
+    "action": "default",
+    "reason": "skipped"
+   }
+  },
+  {
+   "name": "10 a private address outside the list is skipped",
+   "fn": "isSkipped",
+   "args": [
+    "http://172.16.0.5/",
+    ""
+   ],
+   "expected": true
+  }
+ ]
+}

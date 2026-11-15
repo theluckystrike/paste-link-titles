@@ -1,0 +1,66 @@
+[
+	{
+		"feature": "paste-one",
+		"caption": "A pasted Wikipedia URL becomes a link with the page title.",
+		"note": "Reading list.md",
+		"eval": "(async () => { const p=app.plugins.plugins['paste-link-titles']; document.querySelectorAll('.modal-container').forEach(el => el.remove()); window.__pltDelay=200; const P={\"https://en.wikipedia.org/wiki/Zettelkasten\": \"<html><head><title>Zettelkasten - Wikipedia</title><meta property=\\\"og:title\\\" content=\\\"Zettelkasten - Wikipedia\\\"><meta name=\\\"description\\\" content=\\\"A method of note-taking and personal knowledge management.\\\"></head></html>\", \"https://en.wikipedia.org/wiki/Markdown\": \"<html><head><title>Markdown - Wikipedia</title></head></html>\", \"https://en.wikipedia.org/wiki/Commonplace_book\": \"<html><head><title>Commonplace book &#8211; Wikipedia</title></head></html>\", \"https://example.com/\": \"<html><head><title>Example Domain</title></head></html>\", \"https://example.com\": \"<html><head><title>Example Domain</title></head></html>\", \"https://shop.example.net/item/42\": \"<html><head><title>Just a moment...</title></head></html>\"}; p.request = async (u) => { await new Promise(r=>setTimeout(r, window.__pltDelay||200)); return P[u] ? {status:200, contentType:'text/html', text:P[u]} : {status:404, contentType:'text/html', text:''}; };const e=app.workspace.activeEditor.editor; const L=e.lastLine(); e.setCursor(L, e.getLine(L).length); const dt=new DataTransfer(); dt.setData('text/plain', \"https://en.wikipedia.org/wiki/Zettelkasten\"); const ev=new ClipboardEvent('paste', {clipboardData: dt, cancelable: true}); p.onPaste(ev, e, app.workspace.activeEditor); if (!ev.defaultPrevented) e.replaceSelection(dt.getData('text/plain')); await new Promise(r=>setTimeout(r,1600)); return e.getValue(); })()"
+	},
+	{
+		"feature": "paste-many",
+		"caption": "Three URLs pasted at once, each with its own title.",
+		"note": "Research.md",
+		"eval": "(async () => { const p=app.plugins.plugins['paste-link-titles']; document.querySelectorAll('.modal-container').forEach(el => el.remove()); window.__pltDelay=200; const P={\"https://en.wikipedia.org/wiki/Zettelkasten\": \"<html><head><title>Zettelkasten - Wikipedia</title><meta property=\\\"og:title\\\" content=\\\"Zettelkasten - Wikipedia\\\"><meta name=\\\"description\\\" content=\\\"A method of note-taking and personal knowledge management.\\\"></head></html>\", \"https://en.wikipedia.org/wiki/Markdown\": \"<html><head><title>Markdown - Wikipedia</title></head></html>\", \"https://en.wikipedia.org/wiki/Commonplace_book\": \"<html><head><title>Commonplace book &#8211; Wikipedia</title></head></html>\", \"https://example.com/\": \"<html><head><title>Example Domain</title></head></html>\", \"https://example.com\": \"<html><head><title>Example Domain</title></head></html>\", \"https://shop.example.net/item/42\": \"<html><head><title>Just a moment...</title></head></html>\"}; p.request = async (u) => { await new Promise(r=>setTimeout(r, window.__pltDelay||200)); return P[u] ? {status:200, contentType:'text/html', text:P[u]} : {status:404, contentType:'text/html', text:''}; };const e=app.workspace.activeEditor.editor; const L=e.lastLine(); e.setCursor(L, e.getLine(L).length); const dt=new DataTransfer(); dt.setData('text/plain', \"https://en.wikipedia.org/wiki/Zettelkasten\\nhttps://en.wikipedia.org/wiki/Commonplace_book\\nhttps://example.com\"); const ev=new ClipboardEvent('paste', {clipboardData: dt, cancelable: true}); p.onPaste(ev, e, app.workspace.activeEditor); if (!ev.defaultPrevented) e.replaceSelection(dt.getData('text/plain')); await new Promise(r=>setTimeout(r,1600)); return e.getValue(); })()"
+	},
+	{
+		"feature": "code-skip",
+		"caption": "A URL pasted in a code block stays a plain URL.",
+		"note": "Snippets.md",
+		"eval": "(async () => { const p=app.plugins.plugins['paste-link-titles']; document.querySelectorAll('.modal-container').forEach(el => el.remove()); window.__pltDelay=200; const P={\"https://en.wikipedia.org/wiki/Zettelkasten\": \"<html><head><title>Zettelkasten - Wikipedia</title><meta property=\\\"og:title\\\" content=\\\"Zettelkasten - Wikipedia\\\"><meta name=\\\"description\\\" content=\\\"A method of note-taking and personal knowledge management.\\\"></head></html>\", \"https://en.wikipedia.org/wiki/Markdown\": \"<html><head><title>Markdown - Wikipedia</title></head></html>\", \"https://en.wikipedia.org/wiki/Commonplace_book\": \"<html><head><title>Commonplace book &#8211; Wikipedia</title></head></html>\", \"https://example.com/\": \"<html><head><title>Example Domain</title></head></html>\", \"https://example.com\": \"<html><head><title>Example Domain</title></head></html>\", \"https://shop.example.net/item/42\": \"<html><head><title>Just a moment...</title></head></html>\"}; p.request = async (u) => { await new Promise(r=>setTimeout(r, window.__pltDelay||200)); return P[u] ? {status:200, contentType:'text/html', text:P[u]} : {status:404, contentType:'text/html', text:''}; };const e=app.workspace.activeEditor.editor; e.setCursor(3,8); const dt=new DataTransfer(); dt.setData('text/plain', \"https://example.com\"); const ev=new ClipboardEvent('paste', {clipboardData: dt, cancelable: true}); p.onPaste(ev, e, app.workspace.activeEditor); if (!ev.defaultPrevented) e.replaceSelection(dt.getData('text/plain')); await new Promise(r=>setTimeout(r,1600)); return e.getValue(); })()"
+	},
+	{
+		"feature": "fallback",
+		"caption": "A page with a bot check and a missing page both get the host name.",
+		"note": "Shop.md",
+		"eval": "(async () => { const p=app.plugins.plugins['paste-link-titles']; document.querySelectorAll('.modal-container').forEach(el => el.remove()); window.__pltDelay=200; const P={\"https://en.wikipedia.org/wiki/Zettelkasten\": \"<html><head><title>Zettelkasten - Wikipedia</title><meta property=\\\"og:title\\\" content=\\\"Zettelkasten - Wikipedia\\\"><meta name=\\\"description\\\" content=\\\"A method of note-taking and personal knowledge management.\\\"></head></html>\", \"https://en.wikipedia.org/wiki/Markdown\": \"<html><head><title>Markdown - Wikipedia</title></head></html>\", \"https://en.wikipedia.org/wiki/Commonplace_book\": \"<html><head><title>Commonplace book &#8211; Wikipedia</title></head></html>\", \"https://example.com/\": \"<html><head><title>Example Domain</title></head></html>\", \"https://example.com\": \"<html><head><title>Example Domain</title></head></html>\", \"https://shop.example.net/item/42\": \"<html><head><title>Just a moment...</title></head></html>\"}; p.request = async (u) => { await new Promise(r=>setTimeout(r, window.__pltDelay||200)); return P[u] ? {status:200, contentType:'text/html', text:P[u]} : {status:404, contentType:'text/html', text:''}; };const e=app.workspace.activeEditor.editor; const L=e.lastLine(); e.setCursor(L, e.getLine(L).length); const dt=new DataTransfer(); dt.setData('text/plain', \"https://shop.example.net/item/42\\nhttps://www.example.org/report-2026\"); const ev=new ClipboardEvent('paste', {clipboardData: dt, cancelable: true}); p.onPaste(ev, e, app.workspace.activeEditor); if (!ev.defaultPrevented) e.replaceSelection(dt.getData('text/plain')); await new Promise(r=>setTimeout(r,1600)); return e.getValue(); })()"
+	},
+	{
+		"feature": "commands",
+		"caption": "The commands of Paste Link Titles in the command palette.",
+		"note": "Inbox.md",
+		"eval": "(async () => { const m=app.internalPlugins.getPluginById('command-palette').instance.modal; m.close(); await new Promise(r=>setTimeout(r,200)); m.open(); let i=null; for (let k=0;k<30 && !(i=m.inputEl ?? document.querySelector('.prompt-input'));k++) await new Promise(r=>setTimeout(r,100)); if (!i) throw new Error('no palette'); i.value='Paste Link Titles'; i.dispatchEvent(new Event('input')); await new Promise(r=>setTimeout(r,400)); return document.querySelectorAll('.suggestion-item').length; })()",
+		"after": "(async () => { app.internalPlugins.getPluginById('command-palette').instance.modal.close(); return 'ok'; })()"
+	},
+	{
+		"feature": "settings",
+		"caption": "The settings for the paste, the time limit and the hosts to skip.",
+		"eval": "(async () => { app.setting.open(); app.setting.openTabById('paste-link-titles'); await new Promise(r => setTimeout(r, 800)); return 'ok'; })()",
+		"after": "(async () => { app.setting.close(); return 'ok'; })()",
+		"wait": 700
+	},
+	{
+		"feature": "pro-formats",
+		"caption": "Pro removes the Wikipedia suffix with a title rule and adds the description line.",
+		"note": "Reading list.md",
+		"eval": "(async () => { const p=app.plugins.plugins['paste-link-titles']; document.querySelectorAll('.modal-container').forEach(el => el.remove()); window.__pltDelay=200; const P={\"https://en.wikipedia.org/wiki/Zettelkasten\": \"<html><head><title>Zettelkasten - Wikipedia</title><meta property=\\\"og:title\\\" content=\\\"Zettelkasten - Wikipedia\\\"><meta name=\\\"description\\\" content=\\\"A method of note-taking and personal knowledge management.\\\"></head></html>\", \"https://en.wikipedia.org/wiki/Markdown\": \"<html><head><title>Markdown - Wikipedia</title></head></html>\", \"https://en.wikipedia.org/wiki/Commonplace_book\": \"<html><head><title>Commonplace book &#8211; Wikipedia</title></head></html>\", \"https://example.com/\": \"<html><head><title>Example Domain</title></head></html>\", \"https://example.com\": \"<html><head><title>Example Domain</title></head></html>\", \"https://shop.example.net/item/42\": \"<html><head><title>Just a moment...</title></head></html>\"}; p.request = async (u) => { await new Promise(r=>setTimeout(r, window.__pltDelay||200)); return P[u] ? {status:200, contentType:'text/html', text:P[u]} : {status:404, contentType:'text/html', text:''}; };p.pro.opts.http = async () => ({ status: 200, json: { data: { viewer: { login: 'demo-reader' }, user: { sponsorshipForViewerAsSponsor: { isActive: true, isOneTimePayment: false, tier: { name: '$5 a month', monthlyPriceInCents: 500 } } } } } }); app.secretStorage.setSecret('paste-link-titles-github-token', 'gho_' + '0'.repeat(36)); await p.pro.refreshNow(); if (!p.pro.isPro()) throw new Error('pro off'); Object.assign(p.settings, {linkStyle:'description', titleRules:'wikipedia.org | \\\\s[-\\u2013]\\\\sWikipedia$ |'}); const e=app.workspace.activeEditor.editor; const L=e.lastLine(); e.setCursor(L, e.getLine(L).length); const dt=new DataTransfer(); dt.setData('text/plain', \"https://en.wikipedia.org/wiki/Zettelkasten\"); const ev=new ClipboardEvent('paste', {clipboardData: dt, cancelable: true}); p.onPaste(ev, e, app.workspace.activeEditor); if (!ev.defaultPrevented) e.replaceSelection(dt.getData('text/plain')); await new Promise(r=>setTimeout(r,1600)); return e.getValue(); })()",
+		"after": "(async () => { const p=app.plugins.plugins['paste-link-titles']; Object.assign(p.settings,{linkStyle:'inline', titleRules:''}); p.pro.signOut(); return 'ok'; })()"
+	},
+	{
+		"feature": "paste-link-titles",
+		"caption": "A pasted URL shows at once, then becomes a link with the page title.",
+		"frames": [
+			{
+				"note": "Reading list.md",
+				"eval": "(async () => { const e=app.workspace.activeEditor.editor; const L=e.lastLine(); e.setCursor(L, e.getLine(L).length); return 'ok'; })()",
+				"hold": 1000
+			},
+			{
+				"eval": "(async () => { const p=app.plugins.plugins['paste-link-titles']; document.querySelectorAll('.modal-container').forEach(el => el.remove()); window.__pltDelay=2500; const P={\"https://en.wikipedia.org/wiki/Zettelkasten\": \"<html><head><title>Zettelkasten - Wikipedia</title><meta property=\\\"og:title\\\" content=\\\"Zettelkasten - Wikipedia\\\"><meta name=\\\"description\\\" content=\\\"A method of note-taking and personal knowledge management.\\\"></head></html>\", \"https://en.wikipedia.org/wiki/Markdown\": \"<html><head><title>Markdown - Wikipedia</title></head></html>\", \"https://en.wikipedia.org/wiki/Commonplace_book\": \"<html><head><title>Commonplace book &#8211; Wikipedia</title></head></html>\", \"https://example.com/\": \"<html><head><title>Example Domain</title></head></html>\", \"https://example.com\": \"<html><head><title>Example Domain</title></head></html>\", \"https://shop.example.net/item/42\": \"<html><head><title>Just a moment...</title></head></html>\"}; p.request = async (u) => { await new Promise(r=>setTimeout(r, window.__pltDelay||200)); return P[u] ? {status:200, contentType:'text/html', text:P[u]} : {status:404, contentType:'text/html', text:''}; };const e=app.workspace.activeEditor.editor; const L=e.lastLine(); e.setCursor(L, e.getLine(L).length); const dt=new DataTransfer(); dt.setData('text/plain', \"https://en.wikipedia.org/wiki/Zettelkasten\"); const ev=new ClipboardEvent('paste', {clipboardData: dt, cancelable: true}); p.onPaste(ev, e, app.workspace.activeEditor); if (!ev.defaultPrevented) e.replaceSelection(dt.getData('text/plain')); await new Promise(r=>setTimeout(r,300)); return e.getValue(); })()",
+				"hold": 1200
+			},
+			{
+				"eval": "(async () => { await new Promise(r=>setTimeout(r,3000)); return app.workspace.activeEditor.editor.getValue(); })()",
+				"hold": 2000
+			}
+		]
+	}
+]
