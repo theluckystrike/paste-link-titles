@@ -125,7 +125,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=paste-link-titles. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=paste-link-titles&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Page titles need the network. A paste of a URL or a title command sends one GET request to that URL with the request function of Obsidian. The request goes to the host of the URL, and to a page that it redirects to. The plugin reads at most the first 512 KB. It sends no note content, file names or other vault data, and no data to any other service. The host can see your IP address and the URL, the same as when you open the link. Hosts on the skip list, private network addresses and hosts without a dot get no request. Turn off the paste setting to send requests only from the commands. The plugin declares this request as `network_user_hosts: pasted-page-titles`.
 
