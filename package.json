@@ -1,6 +1,6 @@
 {
 	"name": "paste-link-titles",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"private": true,
 	"description": "Paste a URL and get a Markdown link with the page title, fetched from the page itself.",
 	"main": "main.js",
