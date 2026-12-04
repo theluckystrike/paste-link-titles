@@ -13,9 +13,10 @@ export interface TitleRule {
  * "*" as the host matches every host. Lines with a bad expression are returned in errors.
  */
 export function parseRules(text: string): { rules: TitleRule[]; errors: number[] } {
+	if (typeof text !== 'string') return { rules: [], errors: [] };
 	const rules: TitleRule[] = [];
 	const errors: number[] = [];
-	text.split(/\r?\n/).forEach((line, i) => {
+	text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((line, i) => {
 		const t = line.trim();
 		if (!t || t.startsWith('#')) return;
 		const parts = t.split('|');
@@ -72,8 +73,9 @@ export interface LinkText {
 
 /** The next free reference number of a note, from [n]: lines. */
 export function nextRefNumber(doc: string): number {
+	if (typeof doc !== 'string' || !doc) return 1;
 	let max = 0;
-	for (const m of doc.matchAll(/^\s{0,3}\[(\d+)\]:/gm)) max = Math.max(max, Number(m[1]));
+	for (const m of doc.replace(/^\uFEFF/, '').matchAll(/^\s{0,3}\[(\d+)\]:/gm)) max = Math.max(max, Number(m[1]));
 	return max + 1;
 }
 
@@ -103,8 +105,9 @@ export function formatLink(v: LinkValues, style: LinkStyle, template: string, pr
 
 /** Today as YYYY-MM-DD in local time. */
 export function today(now = new Date()): string {
+	const d = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
 	const p = (n: number) => String(n).padStart(2, '0');
-	return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 /** Front matter keys and values for Pro "Page details to properties". Empty values are left out. */

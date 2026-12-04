@@ -71,9 +71,15 @@ export default class PasteLinkTitlesPlugin extends Plugin {
 	/** The requester. Tests replace it. */
 	request: Requester = obsidianRequest;
 	private settingTab: PasteLinkTitlesSettingTab | null = null;
+	private unloaded = false;
 
 	async onload(): Promise<void> {
+		this.unloaded = false;
+		this.register(() => {
+			this.unloaded = true;
+		});
 		await this.loadSettings();
+		if (this.unloaded) return;
 		// No request here: a Pro request needs a GitHub sign in first (Settings, Pro, Sign in with GitHub).
 		const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
 		pro.init();
@@ -118,12 +124,17 @@ export default class PasteLinkTitlesPlugin extends Plugin {
 		this.addCommand({ id: 'page-properties', name: 'Write page details to the properties of this note', callback: () => void this.pageToProperties() });
 
 		this.app.workspace.onLayoutReady(() => {
+			if (this.unloaded) return;
 			void pro.refresh();
 			this.registerInterval(window.setInterval(() => void pro.refresh(), PRO_TICK_MS));
 		});
 	}
 
 	onunload(): void {
+		this.unloaded = true;
+		this.pro = null;
+		this.settingTab = null;
+		this.plainAt = 0;
 		resetPro();
 	}
 
@@ -185,6 +196,7 @@ export default class PasteLinkTitlesPlugin extends Plugin {
 		);
 		const wait = UNDO_GAP_MS - (Date.now() - began);
 		if (wait > 0) await sleep(wait);
+		if (this.unloaded) return;
 		// The user can open another note in the same editor while the titles load. Then nothing changes.
 		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
 		if (path !== null && view?.editor === editor && view.file?.path !== path) return;
@@ -265,7 +277,8 @@ export default class PasteLinkTitlesPlugin extends Plugin {
 		}
 		const active = this.app.workspace.getActiveFile();
 		const folder = active?.parent ?? this.app.vault.getRoot();
-		const files = this.app.vault.getMarkdownFiles().filter((f) => folder.isRoot() || f.path.startsWith(`${folder.path}/`));
+		const folderPrefix = folder.isRoot() ? '' : `${folder.path.replace(/\\/g, '/')}/`;
+		const files = this.app.vault.getMarkdownFiles().filter((f) => folder.isRoot() || f.path.replace(/\\/g, '/').startsWith(folderPrefix));
 		const plan: { file: TFile; urls: string[] }[] = [];
 		let total = 0;
 		for (const file of files) {

@@ -24,6 +24,8 @@ export function placeUrls(parts: PastePart[], start: number): PlacedUrl[] {
 
 /** Runs fn on each item with at most limit calls at the same time. Results keep the order of items. */
 export async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+	if (!Array.isArray(items) || items.length === 0) return [];
+	const concurrency = Number.isFinite(limit) && limit >= 1 ? Math.floor(limit) : 1;
 	const out: R[] = new Array<R>(items.length);
 	let next = 0;
 	const worker = async () => {
@@ -32,7 +34,7 @@ export async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) =>
 			out[i] = await fn(items[i]!);
 		}
 	};
-	await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+	await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
 	return out;
 }
 
@@ -98,7 +100,7 @@ export function pasteChanges(doc: string, placed: PlacedUrl[], found: Map<string
 function withFooters(doc: string, changes: Change[], footers: string[]): Change[] {
 	if (footers.length === 0) return changes;
 	// After a reference line the new lines follow at once. After other text one empty line comes first.
-	const last = doc.trimEnd().split('\n').pop() ?? '';
+	const last = doc.trimEnd().split(/\r?\n/).pop() ?? '';
 	const nl = doc.endsWith('\n') ? '' : '\n';
 	const lead = /^\s{0,3}\[[^\]]+\]:/.test(last) ? nl : `${nl}\n`;
 	return [...changes, { from: doc.length, to: doc.length, text: lead + footers.join('\n') + '\n' }];
@@ -135,6 +137,8 @@ export function refreshChanges(doc: string, found: Map<string, Lookup>, o: LinkO
 
 /** Applies edits to a string. The edits use offsets of the original string and must not overlap. */
 export function applyChanges(doc: string, changes: Change[]): string {
+	if (typeof doc !== 'string') return '';
+	if (!Array.isArray(changes) || changes.length === 0) return doc;
 	let out = doc;
 	for (const c of [...changes].sort((a, b) => b.from - a.from)) out = out.slice(0, c.from) + c.text + out.slice(c.to);
 	return out;

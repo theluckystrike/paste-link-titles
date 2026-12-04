@@ -94,6 +94,7 @@ export function charsetOf(bytes: Uint8Array, contentType: string): string {
 
 /** Decodes the first MAX_HTML_BYTES of a page in its character set. An unknown set falls back to utf-8. */
 export function decodeHtml(buf: ArrayBuffer, contentType: string): string {
+	if (!buf || buf.byteLength === 0) return '';
 	const bytes = new Uint8Array(buf, 0, Math.min(buf.byteLength, MAX_HTML_BYTES));
 	let decoder: TextDecoder;
 	try {
@@ -269,9 +270,10 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
  */
 export async function fetchTitle(url: string, request: Requester, timeoutMs: number, skipList: string): Promise<TitleResult> {
 	const fallback = (reason: TitleResult['reason'], page: PageInfo | null = null): TitleResult => ({ title: hostLabel(url), ok: false, page, reason });
+	const ms = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 5000;
 	let res: FetchResult;
 	try {
-		res = await withTimeout(request(url), timeoutMs);
+		res = await withTimeout(request(url), ms);
 	} catch (err) {
 		return fallback(err instanceof Error && err.message === 'timeout' ? 'timeout' : 'error');
 	}

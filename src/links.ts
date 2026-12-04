@@ -23,6 +23,7 @@ export function isUrl(s: string): boolean {
  * Returns null when the text holds anything that is not a URL, so a normal paste stays normal.
  */
 export function splitUrls(text: string): PastePart[] | null {
+	if (typeof text !== 'string') return null;
 	const trimmed = text.trim();
 	if (!trimmed) return null;
 	const parts: PastePart[] = [];
@@ -98,6 +99,7 @@ export function isPrivateHost(host: string): boolean {
  * or an address prefix ("192.168."). Empty lines and lines that start with # are ignored.
  */
 export function isSkipped(url: string, skipList: string): boolean {
+	if (typeof url !== 'string') return true;
 	let host: string;
 	try {
 		// A trailing dot names the same host ("localhost." is localhost), so it must not get past a rule.
@@ -106,7 +108,8 @@ export function isSkipped(url: string, skipList: string): boolean {
 		return true;
 	}
 	if (isPrivateHost(host)) return true;
-	for (const raw of skipList.split(/\r?\n|,/)) {
+	const list = typeof skipList === 'string' ? skipList.replace(/^\uFEFF/, '') : '';
+	for (const raw of list.split(/\r?\n|,/)) {
 		const rule = raw.trim().toLowerCase();
 		if (!rule || rule.startsWith('#')) continue;
 		if (rule.startsWith('*.')) {
@@ -127,7 +130,8 @@ function fenceOf(line: string): string | null {
 
 /** True when the offset is inside a fenced code block. A fence closes with the same character and at least the same length. */
 export function inCodeFence(doc: string, offset: number): boolean {
-	const lines = doc.slice(0, offset).split('\n');
+	if (typeof doc !== 'string' || !Number.isFinite(offset) || offset < 0) return false;
+	const lines = doc.slice(0, offset).replace(/^\uFEFF/, '').split('\n');
 	let open: string | null = null;
 	for (let i = 0; i < lines.length - 1; i++) {
 		const f = fenceOf(lines[i]!);
@@ -143,6 +147,7 @@ export function inCodeFence(doc: string, offset: number): boolean {
 
 /** True when column ch of line is inside inline code (a backtick run that a run of the same length closes). */
 export function inInlineCode(line: string, ch: number): boolean {
+	if (typeof line !== 'string' || !Number.isFinite(ch) || ch < 0) return false;
 	let i = 0;
 	while (i < line.length) {
 		if (line[i] !== '`') {
@@ -174,10 +179,12 @@ export function inInlineCode(line: string, ch: number): boolean {
 
 /** True when the offset is in the front matter at the top of the note. A front matter without its closing line runs to the end. */
 export function inFrontMatter(doc: string, offset: number): boolean {
-	if (!/^---\r?\n/.test(doc)) return false;
-	const close = /\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/.exec(doc.slice(3));
-	const end = close ? 3 + close.index + 1 : doc.length + 1;
-	return offset >= 3 && offset < end;
+	if (typeof doc !== 'string' || !Number.isFinite(offset) || offset < 0) return false;
+	const bom = doc.startsWith('\uFEFF') ? 1 : 0;
+	if (!/^---\r?\n/.test(doc.slice(bom))) return false;
+	const close = /\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/.exec(doc.slice(bom + 3));
+	const end = close ? bom + 3 + close.index + 1 : doc.length + 1;
+	return offset >= bom + 3 && offset < end;
 }
 
 /** True when the offset is in a code block or in inline code. */
@@ -248,9 +255,10 @@ function isLinked(doc: string, from: number): boolean {
 
 /** Every bare URL of a note, outside code, links and front matter. */
 export function findBareUrls(doc: string): BareUrl[] {
+	if (typeof doc !== 'string' || !doc) return [];
 	const out: BareUrl[] = [];
 	let skipTo = 0;
-	const fm = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.exec(doc);
+	const fm = /^\uFEFF?---\r?\n[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/.exec(doc);
 	if (fm) skipTo = fm[0].length;
 	const re = /https?:\/\/[^\s<>"'`\]]+/gi;
 	for (const m of doc.matchAll(re)) {
@@ -277,11 +285,13 @@ export function urlAt(line: string, ch: number): BareUrl | null {
  * Returns null when the user removed or changed it while the title loaded.
  */
 export function locateUrl(doc: string, url: string, expected: number): number | null {
+	if (typeof doc !== 'string' || typeof url !== 'string' || !url) return null;
+	const target = Number.isFinite(expected) ? expected : 0;
 	const fits = (at: number) => doc.startsWith(url, at) && !/[\w/]/.test(doc[at - 1] ?? ' ') && !/[^\s.,;:!?)]/.test(doc[at + url.length] ?? ' ') && doc.slice(at - 2, at) !== '](';
-	if (expected >= 0 && fits(expected)) return expected;
+	if (target >= 0 && fits(target)) return target;
 	let best: number | null = null;
 	for (let at = doc.indexOf(url); at >= 0; at = doc.indexOf(url, at + 1)) {
-		if (fits(at) && (best === null || Math.abs(at - expected) < Math.abs(best - expected))) best = at;
+		if (fits(at) && (best === null || Math.abs(at - target) < Math.abs(best - target))) best = at;
 	}
 	return best;
 }
